@@ -1,23 +1,21 @@
-# Zhanyan Guo
+= Zhanyan Guo =
 
-## About Me
-**Program:** Computational Biology 
-**Year:** 4th Year  
+== About Me ==
+'''Program:''' Computational Biology  
+'''Year:''' 4th Year  
 
-## Academic Interests
+== Academic Interests ==
 Mathematical Biology, data analysis, bioinformatics.
 
-## Contact
-📧 **Email:** zhanyan.guo@mail.utoronto.ca
+== Contact ==
+'''Email:''' zhanyan.guo@mail.utoronto.ca
 
-## Pages
-[Journal](Journal) \
-Week 1 \
-[1.1 Setup](https://github.com/bcb420-2026/Zhanyan_Guo/wiki/1.1-Setup) \
-- [Insights!](Insights)
-
----
+== Pages ==
+* Week 1
+* [[User:Zhanyan_Guo/Journal|Journal]]
+* [[1.1 Setup]]
+* [[User:Zhanyan_Guo/Insights!|Insights!]]
 
 {{CC-BY}}
 
-Category: BCB420
+[[Category:BCB420]]
