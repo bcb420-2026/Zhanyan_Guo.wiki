@@ -1,0 +1,54 @@
+== Chapter 4: Plagiarism and Academic Integrity ==
+
+=== Time Management ===
+* Estimated time to complete this unit: 2 hours  
+* Actual time spent: 1.5 hours  
+* Time elapsed between start and completion: 1 day  
+
+=== Overview and Key Ideas ===
+This unit focuses on plagiarism, academic integrity, and proper attribution, with an emphasis on the Full Disclosure Policy used in this course. The main message is that any idea, code, structure, or content that is not entirely my own original work must be clearly identified and properly referenced.
+
+The policy reframes attribution not as a restrictive academic rule, but as a core scientific value. In modern academia, information itself is abundant and freely shared, but its value lies in “mindshare.” Attribution is essential both for recognizing the contributions of others and for allowing instructors to fairly assess a student’s own understanding and original thinking.
+
+=== Full Disclosure Policy ===
+The Full Disclosure Policy for this course can be summarized as:
+* If it is not my own new idea, it has a source.
+* All sources must be referenced.
+
+This applies broadly to all submitted work, including assignments, journal entries, wiki pages, code, mailing list responses, and reused material. Referencing is required regardless of whether material is quoted, paraphrased, summarized, translated, adapted, or used as inspiration.
+
+=== Referencing Practices ===
+The unit emphasizes contextualized attribution rather than formal academic prose. Useful phrases include:
+* “inspired by…”
+* “based on…”
+* “according to…”
+* “following…”
+* “see also…”
+
+Specific guidance includes:
+* Citations on wiki pages should be organized using text and references.
+* Citations in R code should be placed directly in comments.
+* URLs alone are not sufficient references; author and context must be included.
+* References should always point to the original source.
+* Code copied from online sources such as Stack Overflow must include both a link and the author’s name.
+* APA citation format is used in this course.
+
+=== What Must Be Referenced ===
+Examples of material that must be referenced include:
+* Adapted example code from package vignettes
+* Code reused from other courses or this course
+* Translated code from other programming languages
+* Jointly developed code with classmates
+* Code copied from the Student Wiki
+* Open-source and public-domain code
+
+Even when code is legally free to reuse, authorship must still be acknowledged.
+
+=== Reuse of Previous Work ===
+Material submitted for credit in a previous course or earlier assessment cannot be reused as original work. Reuse is allowed only if the material is properly cited as my own prior work, in accordance with the Full Disclosure Policy.
+
+=== Adjusting Results and Academic Misconduct ===
+The unit strongly warns against manually altering code output to match expected results. Editing output by hand constitutes falsification (“concoction”) and is a serious academic offence. Any submitted output must be reproducible directly from the submitted code.
+
+=== Reflection ===
+This unit clarifies that academic integrity is not about limiting collaboration or access to resources, but about transparency, accountability, and respect for authorship. The Full Disclosure Policy provides a clear and practical framework that supports both ethical behavior and genuine learning. When in doubt, the correct approach is to ask questions, seek clarification, and err on the side of over-attribution.
