@@ -14,7 +14,6 @@ Mathematical Biology, data analysis, bioinformatics.
 [Journal](Journal) \
 Week 1 \
 [1.1 Setup](https://github.com/bcb420-2026/Zhanyan_Guo/wiki/1.1-Setup) \
-
 - [Insights!](Insights)
 
 ---
