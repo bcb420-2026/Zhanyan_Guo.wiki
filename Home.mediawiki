@@ -12,9 +12,9 @@ Mathematical Biology, data analysis, bioinformatics.
 
 == Pages ==
 * Week 1
-* [[User:Zhanyan_Guo/Journal|Journal]]
+* [[Journal]]
 * [[1.1 Setup]]
-* [[User:Zhanyan_Guo/Insights!|Insights!]]
+* [[Insights!]]
 
 {{CC-BY}}
 
