@@ -8,6 +8,13 @@ Time estimated: 2 h; taken 3 h; date started: 2026-02-03; date completed: 2026-0
 </div>
 
 ===Progress===
+;Preliminary exploration and query refinement
+: Several initial GEO metadata queries were explored and subsequently abandoned in order to refine the biological focus and ensure data suitability. An initial search targeting recent human knockdown RNA-seq datasets returned a large number of series; however, many of these required explicit differential expression analysis based on genetic perturbations, which would introduce unnecessary complexity for subsequent assignments.
+
+: A second attempt focused on obesity- and adipogenesis-related knockdown datasets. While biologically relevant, this query returned no qualifying series under the imposed constraints, indicating limited availability of recent human bulk RNA-seq datasets matching these criteria.
+
+: Based on these results, the search strategy was revised to focus on sleep and circadian rhythm–related transcriptomic studies. This biological theme yielded a manageable number of datasets with well-defined experimental designs and avoided reliance on explicit genetic perturbations. Subsequent filtering steps were then applied to ensure compatibility with count-based downstream analysis.
+
 
 ;Activity 1 – Query GEO metadata for sleep / circadian bulk RNA-seq datasets
 : GEO metadata were queried using the GEOmetadb SQLite database. The search was restricted to human sequencing-based platforms while explicitly excluding single-cell technologies. Sleep- and circadian-related keywords (sleep, circadian, rhythm, clock) were matched against both series titles and summaries. This query returned 26 candidate GEO series.
