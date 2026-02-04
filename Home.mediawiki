@@ -17,6 +17,9 @@ Week 1
 * [[Insights!]]
 * [[1.2 Plagiarism]]
 
+Week 4
+* [[Select Data Tutorial]]
+
 {{CC-BY}}
 
 [[Category:BCB420]]
