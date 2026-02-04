@@ -18,7 +18,7 @@ Week 1
 * [[1.2 Plagiarism]]
 
 Week 4
-* [[Select Data Tutorial]]
+* [[4.1 Select Data Tutorial]]
 
 {{CC-BY}}
 
