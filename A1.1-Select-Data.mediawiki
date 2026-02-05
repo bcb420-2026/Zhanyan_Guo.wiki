@@ -148,7 +148,11 @@ GSE164490, GSE182598, GSE204881, GSE205677, GSE209877, GSE221945, and GSE251971.
 :* GSE251971 – bulk RNA-seq from cardiac tissue, biologically less relevant to circadian transcriptomic regulation.
 
 ;Activity 6 – Download and inspection of selected count matrices
-: Raw count matrices for the selected dataset and its corresponding control dataset were downloaded and inspected to confirm data structure and suitability.
+: Raw count matrices for the selected dataset and its corresponding control dataset were identified via GEO supplementary file records, downloaded, and inspected to confirm data structure and suitability.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to retrieve supplementary file URLs for GSE205677 <div class="mw-collapsible-content"> <source lang="R"> dbGetQuery( con, "SELECT supplementary_file FROM gse WHERE gse = 'GSE205677'" ) </source> </div> </div>
+
+: The supplementary file record indicated the availability of a raw gene-level count matrix (GSE205677_counts.tsv.gz) and a processed logCPM file.
 
 <div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to download and load GSE205677 counts <div class="mw-collapsible-content"> <source lang="R"> download.file( "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE205nnn/GSE205677/suppl/GSE205677_counts.tsv.gz", destfile = "GSE205677_counts.tsv.gz" )
 
@@ -167,6 +171,10 @@ dim(counts)
 
 : The GSE205677 count matrix contained 16,229 genes across 105 samples, with integer-valued counts.
 
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to retrieve supplementary file URLs for control dataset GSE182117 <div class="mw-collapsible-content"> <source lang="R"> dbGetQuery( con, "SELECT supplementary_file FROM gse WHERE gse = 'GSE182117'" ) </source> </div> </div>
+
+: The control dataset provided a matching raw count matrix (GSE182117_counts.tsv.gz) generated using the same sequencing platform and gene identifiers.
+
 <div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to download and load control dataset GSE182117 <div class="mw-collapsible-content"> <source lang="R"> download.file( "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182117/suppl/GSE182117_counts.tsv.gz", destfile = "GSE182117_counts.tsv.gz" )
 
 ctrl_counts <- read.table(
@@ -182,7 +190,7 @@ dim(ctrl_counts)
 
 </div> </div>
 
-: GSE182117 serves as the control dataset and examines circadian gene expression in skeletal muscle myotubes from individuals with normal glucose tolerance or type 2 diabetes. The control count matrix contained 18,482 genes across 186 samples, used the same gene identifiers, and was compatible with GSE205677.
+: The control count matrix contained 18,482 genes across 186 samples and was fully compatible with GSE205677 in terms of format and identifiers.
 
 === Conclusion and outlook ===
 
