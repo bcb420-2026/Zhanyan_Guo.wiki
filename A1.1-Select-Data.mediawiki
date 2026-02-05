@@ -112,10 +112,82 @@ subset(num_series, n_samples > 6)
 </div>
 </div>
 
+;Activity 4 – Inspect datasets with available count matrices
+: Supplementary files associated with the filtered candidate series were inspected to identify datasets providing raw or near-raw gene-level count matrices suitable for RNA-seq analysis.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to identify count-like supplementary files <div class="mw-collapsible-content"> <source lang="R"> counts_files <- rs$supplementary_file[ grep("count|cnt", rs$supplementary_file, ignore.case = TRUE) ]
+
+series_of_interest <- rs$gse[
+grep("count|cnt", rs$supplementary_file, ignore.case = TRUE)
+]
+
+shortened <- unlist(lapply(counts_files, function(x){
+x <- unlist(strsplit(x, ";"))
+x <- x[grep("count|cnt|txt|csv|xlsx", x, ignore.case = TRUE)]
+tail(unlist(strsplit(x, "/")), n = 1)
+}))
+
+head(shortened, 10)
+</source>
+
+</div> </div>
+
+: This step identified seven candidate series with apparent count matrices:
+GSE164490, GSE182598, GSE204881, GSE205677, GSE209877, GSE221945, and GSE251971.
+
+;Activity 5 – Biological inspection and dataset selection
+: GEO metadata (title, summary, and overall design) were queried for candidate datasets to assess biological relevance, experimental design, and suitability for downstream analysis.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> SQL code used to inspect dataset metadata <div class="mw-collapsible-content"> <source lang="R"> dbGetQuery( con, "SELECT title, summary, overall_design FROM gse WHERE gse = 'GSE205677'" ) </source> </div> </div>
+
+: GSE205677 investigates the effect of saturated fatty acid (palmitate) exposure on circadian gene expression in primary human skeletal muscle myotubes. Cells were synchronized and sampled every 6 hours over 42 hours, and transcriptomes were measured using bulk mRNA RNA-sequencing. The study focuses on how lipid overload alters circadian transcriptomics via chromatin-associated mechanisms.
+
+: Several alternative datasets were inspected and excluded:
+:* GSE174245 – microRNA sequencing with pooled samples, limiting interpretability.
+:* GSE182598 – small RNA sequencing focused on age prediction without explicit experimental contrasts.
+:* GSE251971 – bulk RNA-seq from cardiac tissue, biologically less relevant to circadian transcriptomic regulation.
+
+;Activity 6 – Download and inspection of selected count matrices
+: Raw count matrices for the selected dataset and its corresponding control dataset were downloaded and inspected to confirm data structure and suitability.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to download and load GSE205677 counts <div class="mw-collapsible-content"> <source lang="R"> download.file( "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE205nnn/GSE205677/suppl/GSE205677_counts.tsv.gz", destfile = "GSE205677_counts.tsv.gz" )
+
+counts <- read.table(
+"GSE205677_counts.tsv.gz",
+header = TRUE,
+row.names = 1,
+sep = "\t",
+check.names = FALSE
+)
+
+dim(counts)
+</source>
+
+</div> </div>
+
+: The GSE205677 count matrix contained 16,229 genes across 105 samples, with integer-valued counts.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to download and load control dataset GSE182117 <div class="mw-collapsible-content"> <source lang="R"> download.file( "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182117/suppl/GSE182117_counts.tsv.gz", destfile = "GSE182117_counts.tsv.gz" )
+
+ctrl_counts <- read.table(
+"GSE182117_counts.tsv.gz",
+header = TRUE,
+row.names = 1,
+sep = "\t",
+check.names = FALSE
+)
+
+dim(ctrl_counts)
+</source>
+
+</div> </div>
+
+: GSE182117 serves as the control dataset and examines circadian gene expression in skeletal muscle myotubes from individuals with normal glucose tolerance or type 2 diabetes. The control count matrix contained 18,482 genes across 186 samples, used the same gene identifiers, and was compatible with GSE205677.
+
 === Conclusion and outlook ===
 
-This data selection process resulted in seven human bulk RNA-seq datasets related to sleep or circadian rhythm that provide likely gene-level count matrices and sufficient sample sizes. These datasets are suitable for downstream exploratory and statistical analysis.
+This data selection process initially identified seven human bulk RNA-seq datasets related to sleep or circadian rhythm that provided gene-level count matrices and adequate sample sizes. Following detailed inspection of study design, data modality, and biological relevance, GSE205677 was selected as the primary dataset due to its clear experimental perturbation (palmitate exposure), availability of raw mRNA count data, and relevance to circadian transcriptomic regulation in human skeletal muscle myotubes. The corresponding control dataset, GSE182117, was also identified and confirmed to be compatible in terms of platform, gene identifiers, and sampling structure.
 
-Next steps include selecting a single representative GEO series, manually inspecting the count matrix format, and importing the data into R for quality assessment and normalization.
+Next steps include consolidating technical replicates, constructing a minimal sample metadata table, and performing initial quality control and normalization of the combined count data in R, without explicit circadian modeling.
 
 {{Vspace}}
