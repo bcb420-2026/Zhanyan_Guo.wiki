@@ -1,0 +1,151 @@
+== A1.2 – Clean the data, map to HUGO symbols, and assess data quality ==
+
+;Objective
+: Clean the selected bulk RNA-seq dataset by mapping Ensembl gene identifiers to HUGO (HGNC) gene symbols, resolving annotation ambiguities in a conservative manner, and assessing data quality through overview statistics and visual inspection across experimental conditions and time points.
+
+<div class="time-estimate"> Time estimated: 4 h; taken: 5 h; date started: 2026-02-09; date completed: 2026-02-10 </div>
+
+=== Progress ===
+
+;Activity 1 – Prepare gene identifiers for annotation
+: The raw count matrix from the selected dataset (GSE205677) uses Ensembl gene identifiers as row names. These identifiers were extracted and cleaned to ensure compatibility with annotation databases. Although no version suffixes were present, a version-stripping step was included for robustness.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to extract and clean Ensembl gene IDs <div class="mw-collapsible-content"> <source lang="R"> # Extract Ensembl gene IDs ensembl_ids <- rownames(data$data)
+Strip Ensembl version suffixes if present
+
+strip_ensembl_version <- function(x) sub("\..*$", "", x)
+ensembl_ids_clean <- strip_ensembl_version(ensembl_ids)
+
+head(ensembl_ids_clean)
+</source>
+
+</div> </div>
+
+;Activity 2 – Connect to Ensembl and identify valid filters and attributes
+: Gene annotation was performed using the biomaRt package with a fixed Ensembl release to ensure reproducibility. The human gene dataset was selected, and Ensembl gene IDs were used as filters to retrieve HGNC symbols.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to connect to Ensembl and select the human dataset <div class="mw-collapsible-content"> <source lang="R"> library(biomaRt)
+
+ensembl <- useEnsembl(
+biomart = "ensembl",
+version = params$ensembl_version
+)
+
+ensembl <- useDataset(
+"hsapiens_gene_ensembl",
+mart = ensembl
+)
+</source>
+
+</div> </div>
+
+;Activity 3 – Retrieve and cache Ensembl-to-HGNC mappings
+: Ensembl gene IDs were mapped to HGNC gene symbols using biomaRt. The resulting mapping table was cached locally to avoid repeated queries and ensure consistent annotation across notebook runs.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to retrieve and cache gene symbol mappings <div class="mw-collapsible-content"> <source lang="R"> gene_map <- getBM( attributes = c("ensembl_gene_id", "hgnc_symbol"), filters = "ensembl_gene_id", values = ensembl_ids_clean, mart = ensembl )
+
+cache_file <- "data/ensembl_to_hgnc_map.rds"
+
+if (!file.exists(cache_file)) {
+saveRDS(gene_map, cache_file)
+} else {
+gene_map <- readRDS(cache_file)
+}
+
+head(gene_map)
+</source>
+
+</div> </div>
+
+;Activity 4 – Inspect and resolve annotation ambiguities
+: The annotation table was inspected for ambiguous mappings, specifically Ensembl gene IDs mapping to multiple HGNC symbols. As no principled way exists to resolve such ambiguity without re-aligning sequencing reads, these cases were treated conservatively by retaining the Ensembl identifier and setting the HGNC symbol to missing.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to identify ambiguous mappings <div class="mw-collapsible-content"> <source lang="R"> library(dplyr)
+
+ambiguous_ensembl <- gene_map %>%
+group_by(ensembl_gene_id) %>%
+summarise(n_symbols = n_distinct(hgnc_symbol)) %>%
+filter(n_symbols > 1)
+
+nrow(ambiguous_ensembl)
+</source>
+
+</div> </div>
+
+: Genes without HGNC symbols and genes involved in ambiguous mappings were retained using Ensembl identifiers only, as these likely represent non-coding, deprecated, or uncharacterized transcripts.
+
+;Activity 5 – Merge cleaned annotation into the count matrix
+: After resolving annotation ambiguities, the cleaned gene symbol mapping was merged into the main count matrix. Raw count values were preserved, and genes were not collapsed to avoid loss of information.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to merge annotation into the dataset <div class="mw-collapsible-content"> <source lang="R"> ambiguous_ids <- ambiguous_ensembl$ensembl_gene_id
+
+gene_map_clean <- gene_map %>%
+mutate(
+hgnc_symbol = ifelse(
+ensembl_gene_id %in% ambiguous_ids,
+NA,
+hgnc_symbol
+)
+) %>%
+distinct(ensembl_gene_id, hgnc_symbol)
+
+counts_df <- as.data.frame(data$data)
+counts_df$ensembl_gene_id <- ensembl_ids_clean
+
+data$data <- counts_df %>%
+left_join(gene_map_clean, by = "ensembl_gene_id") %>%
+relocate(ensembl_gene_id, hgnc_symbol)
+
+head(data$data[, 1:6])
+</source>
+
+</div> </div>
+
+;Activity 6 – Define experimental groups by condition and time point
+: Sample names were parsed to extract experimental condition (control vs palmitate-treated) and sampling time point, reflecting the true experimental design.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to define condition and time point groups <div class="mw-collapsible-content"> <source lang="R"> samples <- colnames(data$data)[-(1:2)]
+
+condition <- ifelse(grepl("PAL", samples), "Treatment", "Control")
+timepoint <- sub(".*_([0-9]+h)_i[0-9]+$", "\1", samples)
+
+table(condition, timepoint)
+</source>
+
+</div> </div>
+
+;Activity 7 – Compute overview statistics to assess data quality
+: Library sizes (total counts per sample) were computed as an overview quality metric to identify potential sequencing failures.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to compute library sizes <div class="mw-collapsible-content"> <source lang="R"> library_sizes <- colSums(data$data[, -(1:2)]) summary(library_sizes) </source> </div> </div>
+
+: Library sizes were comparable across samples, with no evidence of abnormally low-count libraries.
+
+;Activity 8 – Visual inspection using boxplots
+: Log-transformed gene counts were visualized using boxplots to assess distributional consistency across samples.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to generate boxplots <div class="mw-collapsible-content"> <source lang="R"> log_counts <- log2(data$data[, -(1:2)] + 1)
+
+boxplot(
+log_counts,
+outline = FALSE,
+las = 2,
+main = "Log2-transformed gene count distributions per sample",
+ylab = "log2(count + 1)"
+)
+</source>
+
+</div> </div>
+
+: Observed variability was consistent with biological expectations for a time-course perturbation study.
+
+;Activity 9 – Outlier handling decision
+: Given the use of robust statistical methods for downstream RNA-seq analysis, no samples were removed as outliers in the absence of clear evidence of technical measurement error.
+
+=== Conclusion and outlook ===
+
+In this step, the RNA-seq dataset was cleaned, annotated, and assessed for data quality. Ensembl gene identifiers were mapped to HUGO (HGNC) symbols using a fixed Ensembl release, with ambiguous and unmapped genes retained to avoid arbitrary data loss. Samples were grouped by experimental condition and time point to reflect the underlying study design, and overview statistics and boxplots were used to evaluate sequencing depth and count distributions.
+
+No outlier removal was performed, as observed variability was consistent with biological and experimental factors and robust downstream statistical methods are expected to accommodate such variation. The dataset is therefore considered suitable for normalization and subsequent statistical analysis.
+
+{{Vspace}}
