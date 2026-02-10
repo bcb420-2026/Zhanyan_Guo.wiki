@@ -3,7 +3,7 @@
 ;Objective
 : Clean the selected bulk RNA-seq dataset by mapping Ensembl gene identifiers to HUGO (HGNC) gene symbols, resolving annotation ambiguities in a conservative manner, and assessing data quality through overview statistics and visual inspection across experimental conditions and time points.
 
-<div class="time-estimate"> Time estimated: 4 h; taken: 5 h; date started: 2026-02-09; date completed: 2026-02-10 </div>
+<div class="time-estimate"> Time estimated: 2 h; taken: 2 h; date started: 2026-02-09; date completed: 2026-02-09 </div>
 
 === Progress ===
 
