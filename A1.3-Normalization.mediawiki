@@ -1,0 +1,57 @@
+== A1.3 Normalization ==
+
+;Objective
+: To prepare the selected RNA-seq dataset for downstream statistical analysis by performing design-aware low-count filtering, normalization, and exploratory quality control, while preserving the biological structure of treatment and timepoint.
+
+<div class="time-estimate"> Time estimated: 3 h; taken 3.5 h; date started: 2026-02-09; date completed: 2026-02-09 </div>
+
+=== Progress ===
+
+;Activity 1 – Construct design-aware expression object
+: Following data cleaning and annotation, a design matrix encoding biological condition as treatment × timepoint was used to guide downstream filtering and normalization. This ensured that genes expressed only at specific circadian phases or under treatment were not incorrectly discarded.
+
+;Activity 2 – Low-count gene filtering using design information
+: Genes with very low expression across samples were removed using edgeR::filterByExpr, explicitly incorporating the design matrix. This approach retains genes that are sufficiently expressed in at least one biological condition, which is critical for time-course and circadian analyses.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used for design-aware low-count filtering <div class="mw-collapsible-content"> <source lang="R"> dge <- DGEList(counts = counts_filtered)
+
+keep <- filterByExpr(
+dge,
+design = design,
+min.count = 10
+)
+
+dge_filtered <- dge[keep, , keep.lib.sizes = FALSE]
+</source>
+
+</div> </div>
+
+;Activity 3 – TMM normalization
+: Library size and compositional biases were corrected using the Trimmed Mean of M-values (TMM) normalization method implemented in edgeR. Normalized counts-per-million (CPM) values were computed for downstream visualization and quality control.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used for TMM normalization <div class="mw-collapsible-content"> <source lang="R"> dge_filtered <- calcNormFactors(dge_filtered, method = "TMM") norm_cpm <- cpm(dge_filtered, log = FALSE, prior.count = 1) </source> </div> </div>
+
+;Activity 4 – Post-normalization quality control by timepoint
+: To assess normalization performance while respecting the circadian structure of the experiment, normalized expression values were inspected separately for each timepoint. Helper functions were used to split the normalized matrix by timepoint and visualize within-timepoint distributions.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used for timepoint-stratified QC <div class="mw-collapsible-content"> <source lang="R"> counts_norm <- norm_cpm counts_by_timepoint <- split_by_timepoint(counts_norm) inspect_timepoint_counts(counts_by_timepoint) </source> </div> </div>
+
+: These inspections confirmed comparable distributions across samples within timepoints, with no evidence of extreme technical artifacts.
+
+;Activity 5 – Exploratory MDS analysis
+: Multidimensional scaling (MDS) plots were generated using the filtered and normalized edgeR object to visualize major sources of variation. Samples were colored by treatment, timepoint, and biological replicate. Prior to plotting, metadata were explicitly realigned to the filtered expression object to ensure correct correspondence between samples and annotations.
+
+: The MDS analysis indicated that circadian timepoint is the dominant driver of transcriptional variation, with secondary separation by treatment and minimal clustering by biological replicate.
+
+;Activity 6 – Record provenance and save QC checkpoint
+: All processed objects, including the filtered and normalized expression data, aligned metadata, design matrix, and gene identifier mappings, were saved as a single RDS file to ensure reproducibility and enable seamless continuation of the analysis.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to save QC objects <div class="mw-collapsible-content"> <source lang="R"> saveRDS( list( dge_filtered = dge_filtered, meta = meta, design = design, norm_cpm = norm_cpm, mappings = gene_map ), file = "data/d1_qc_objects.rds" ) </source> </div> </div>
+
+=== Conclusion and outlook ===
+
+The RNA-seq dataset was successfully filtered and normalized using design-aware methods that preserve biologically meaningful variation across treatment and circadian timepoints. Post-normalization quality control and exploratory MDS analysis indicated stable normalization and no evidence of problematic outliers. A reproducible analysis checkpoint was saved to disk, allowing downstream statistical modeling to proceed without repeating preprocessing steps.
+
+Next steps will focus on formal differential expression analysis using linear modeling approaches, including treatment contrasts within and across circadian timepoints.
+
+{{Vspace}}
