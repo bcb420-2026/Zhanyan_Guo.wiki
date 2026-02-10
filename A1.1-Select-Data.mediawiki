@@ -196,13 +196,6 @@ dim(ctrl_counts)
 ;Activity 7 – Verify cohort composition and finalize dataset selection
 : During data inspection, control-labeled samples (*_CTL_*) were observed within the selected dataset GSE205677. To determine whether an external control dataset was required, the cohort composition of GSE205677 was explicitly examined.
 
-<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to verify metabolic cohort composition <div class="mw-collapsible-content"> <source lang="R"> # Extract metabolic status prefix from sample names treatment_samples <- colnames(treatment$data) metabolic_status <- sub("_.*", "", treatment_samples)
-
-table(metabolic_status)
-</source>
-
-</div> </div>
-
 : This inspection showed that all 105 samples in GSE205677 are derived from individuals with normal glucose tolerance (NGT). No samples from other metabolic cohorts (e.g. T2D or HGI) were present. The dataset therefore consists exclusively of NGT samples, partitioned into control (NGT_CTL) and palmitate-treated (NGT_PAL) conditions.
 
 : Based on this result, GSE205677 alone provides both control and treatment samples within a single, coherent cohort. The previously identified external control dataset (GSE182117) was therefore not required and was excluded from further analysis to avoid unnecessary cross-study integration and potential batch effects.
