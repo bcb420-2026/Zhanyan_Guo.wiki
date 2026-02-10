@@ -21,6 +21,7 @@ Week 4
 * [[4.1 Select Data Tutorial]]
 A1
 * [[A1.1 Select Data]]
+* [[A1.2 Inspection and Mapping]]
 
 {{CC-BY}}
 
