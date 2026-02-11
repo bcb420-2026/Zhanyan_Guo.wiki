@@ -20,9 +20,11 @@ Week 1
 Week 4
 * [[4.1 Select Data Tutorial]]
 A1
+* [https://github.com/bcb420-2026/Zhanyan_Guo/blob/main/A1/A1.html A1]
 * [[A1.1 Select Data]]
 * [[A1.2 Inspection and Mapping]]
 * [[A1.3 Normalization]]
+* [[A1.4 Differential expression]]
 
 {{CC-BY}}
 
