@@ -1,0 +1,91 @@
+= A1.4 Differential Expression Analysis =
+
+== Overview ==
+This journal documents the differential expression (DE) analysis performed on the cleaned and normalized bulk RNA-seq dataset selected in Assignment 1 (GSE205677). The goal was to identify genes whose expression levels differ significantly between palmitate-treated (PAL) and control (CTL) skeletal muscle myotubes, while accounting for circadian time-point effects.
+
+Differential expression testing was conducted using the edgeR quasi-likelihood (QLF) framework, which provides robust control of false positives and is recommended for experiments with moderate sample sizes and biological variability.
+
+== Activity 1 – Define model design and contrasts ==
+: Based on exploratory MDS plots generated in Assignment 1, treatment was identified as the primary driver of transcriptional variation, with time point contributing secondary structure. An additive model was therefore used to estimate treatment effects while controlling for time-point differences.
+
+:The model design was:
+:<math>\text{expression} \sim \text{timepoint} + \text{treatment}</math>
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to define the design and contrasts <div class="mw-collapsible-content"> <source lang="R"> obj <- readRDS("data/d1_qc_objects.rds")
+
+dge_f <- obj$dge_filtered
+meta <- obj$meta
+design <- obj$design
+
+Define contrast: Palmitate vs Control
+</source> </div> </div>
+
+== Activity 2 – Fit edgeR quasi-likelihood model ==
+: The edgeR quasi-likelihood pipeline was applied, including dispersion estimation and GLM fitting. This approach improves inference reliability by explicitly modeling biological variability.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to fit the QL model <div class="mw-collapsible-content"> <source lang="R"> edge <- edgeR::estimateDisp(dge_f, design) fit <- edgeR::glmQLFit(edge, design) </source> </div> </div>
+
+=== Figure legend – BCV plot ===
+''Biological coefficient of variation (BCV) plot showing gene-wise biological variability as a function of average expression. Variability is higher for lowly expressed genes and stabilizes for moderately to highly expressed genes, indicating appropriate dispersion estimation for downstream differential expression testing.''
+
+== Activity 3 – Differential expression testing ==
+: A quasi-likelihood F-test was performed to evaluate the effect of palmitate treatment relative to control.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used for hypothesis testing <div class="mw-collapsible-content"> <source lang="R"> qlf_pal_vs_ctl <- edgeR::glmQLFTest( fit, coef = "treatmentPAL" )
+
+res_pal <- edgeR::topTags(
+qlf_pal_vs_ctl,
+n = Inf
+)$table %>%
+tibble::rownames_to_column("ensembl")
+</source>
+
+</div> </div>
+
+== Activity 4 – Significance thresholds and multiple testing correction ==
+: For each gene, a raw p-value was computed testing the null hypothesis that palmitate treatment has no effect on expression.
+
+: Using unadjusted p-values,
+:* 1,223 genes were significant at <code>p < 0.05</code>.
+: This threshold was used as an initial screening criterion to assess the overall strength of the signal prior to correction.
+
+: To control for multiple hypothesis testing, p-values were adjusted using the Benjamini–Hochberg (BH) false discovery rate (FDR) method.
+
+: BH correction was chosen because it:
+:* Controls the expected proportion of false discoveries
+:* Is standard for RNA-seq differential expression
+:* Is directly recommended and implemented in edgeR
+
+: After applying:
+:* <code>FDR < 0.05</code>
+:* <code>|log₂FC| ≥ 1</code>
+
+: 14 genes remained significantly differentially expressed.
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:800px"> R code used to identify significant genes <div class="mw-collapsible-content"> <source lang="R"> sig_res <- res_pal %>% dplyr::filter(FDR < 0.05, abs(logFC) >= 1)
+
+nrow(sig_res)
+</source>
+
+</div> </div>
+
+== Activity 5 – Visualization of differential expression ==
+
+=== Volcano plot ===
+: A volcano plot was generated to visualize effect size versus statistical significance.
+
+'''Figure legend – Volcano plot'''
+''Volcano plot of differential expression results for palmitate-treated versus control samples. Each point represents a gene. Genes passing FDR < 0.05 and |log₂ fold-change| ≥ 1 are highlighted. Vertical dashed lines indicate fold-change thresholds and the horizontal dashed line indicates the p-value significance threshold.''
+
+=== Heatmap of significant genes ===
+: A heatmap was generated using the 14 significantly differentially expressed genes. Expression values were visualized as row-wise z-scored logCPM values. HGNC symbols were used as row labels, with numeric suffixes added when symbols were duplicated.
+
+: Despite the presence of multiple circadian time points, samples clustered primarily by treatment. A small degree of mixing between control and treatment samples was observed, likely reflecting residual time-point effects rather than technical artifacts.
+
+'''Figure legend – Heatmap'''
+''Heatmap of the 14 significantly differentially expressed genes (FDR < 0.05, |log₂FC| ≥ 1). Expression values are shown as row-wise z-scores of logCPM. Columns represent samples and rows represent genes. Samples cluster predominantly by treatment condition, indicating a strong transcriptional response to palmitate exposure despite temporal variation.''
+
+== Conclusion ==
+This differential expression analysis identified a focused set of genes significantly altered by palmitate treatment after controlling for circadian time effects and multiple hypothesis testing. Although circadian sampling introduced additional structure, treatment-driven transcriptional changes were robust and reproducible.
+
+The results support the conclusion that acute lipid exposure induces a distinct transcriptional program in human skeletal muscle myotubes, consistent with the biological aims of the originating study.
