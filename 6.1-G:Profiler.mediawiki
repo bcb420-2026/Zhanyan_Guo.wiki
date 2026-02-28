@@ -1,3 +1,149 @@
-Change g:profiler settings so that you limit the size of the returned genesets. Make sure the returned genesets are between 5 and 200 genes in size. Did that change the results?
-Which of the 4 ovarian cancer expression subtypes do you think this list represents?
-Bonus: The top gene returned for this comparison is TFEC (ensembl gene id:ENSG00000105967). Is it found annotated in any of the pathways returned by g:profiler for our query? What terms is it associated with it g:profiler?
+= Functional Enrichment Analysis with g:Profiler =
+
+== Objective ==
+To perform functional enrichment analysis on a provided ovarian cancer gene list using g:Profiler, interpret the dominant biological signal, evaluate the effect of gene set size filtering, and determine the most likely ovarian cancer expression subtype.
+
+Time estimated: 1 h; taken: 1 h  
+Date started: 2026-02-27  
+Date completed: 2026-02-27  
+
+== Configuration ==
+
+Gene list: genelist.txt  
+
+Organism: Homo sapiens  
+
+Selected data sources:
+* Reactome  
+* GO: Biological Process (GO:BP)  
+* WikiPathways  
+* Transcription factor motifs  
+* miRNA targets  
+* Human Protein Atlas (HPA)  
+* CORUM complexes  
+* Human Phenotype (HP)  
+
+Multiple hypothesis testing correction:
+* Benjamini–Hochberg (FDR)
+
+Gene set size filtering:
+* Initial run: default (no size restriction)
+* Second run: minimum 5 genes, maximum 200 genes
+
+---
+
+== Results ==
+
+=== 1. What is the top term returned in each data source? ===
+
+The top enriched terms returned were:
+
+* GO: Biological Process (GO:BP): '''immune system process'''
+* Reactome (REAC): '''Immune System'''
+* WikiPathways (WP): '''Allograft rejection'''
+* Transcription Factor (TF): '''IRF-1 (motif: STTTCACTTTCNNT)'''
+* miRNA: '''hsa-mir-146a-5p'''
+* Human Protein Atlas (HPA): '''Spleen – cells in red pulp (≥ Medium expression)'''
+* CORUM complex: '''DOCK8-WIP-WASp complex'''
+* Human Phenotype (HP): '''Abnormal immune system morphology'''
+
+---
+
+=== 2. How many genes are in each of the above gene sets returned? ===
+
+Total genes annotated to each enriched term:
+
+* GO: immune system process – '''2871 genes'''
+* Reactome: Immune System – '''2085 genes'''
+* WikiPathways: Allograft rejection – '''88 genes'''
+* TF IRF-1 motif – '''554 genes'''
+* miRNA hsa-mir-146a-5p – '''195 genes'''
+* HPA Spleen (red pulp cells) – '''3145 genes'''
+* CORUM DOCK8-WIP-WASp complex – '''3 genes'''
+* HP Abnormal immune system morphology – '''666 genes'''
+
+---
+
+=== 3. How many genes from our query are found in the above gene sets? ===
+
+Overlap between our query and each term:
+
+* GO: immune system process – '''292 genes'''
+* Reactome: Immune System – '''220 genes'''
+* WikiPathways: Allograft rejection – '''32 genes'''
+* TF IRF-1 motif – '''57 genes'''
+* miRNA hsa-mir-146a-5p – '''23 genes'''
+* HPA Spleen (red pulp cells) – '''185 genes'''
+* CORUM DOCK8-WIP-WASp complex – '''3 genes (3/3 total genes in complex)'''
+* HP Abnormal immune system morphology – '''81 genes'''
+
+These results indicate strong and consistent immune enrichment across multiple annotation sources.
+
+---
+
+=== 4. Change g:Profiler settings so that you limit the size of the returned gene sets (5–200 genes). Did that change the results? ===
+
+After restricting gene set size to between 5 and 200 genes:
+
+* Large, broad pathways such as:
+  * GO: immune system process (2871 genes)
+  * Reactome: Immune System (2085 genes)
+  were excluded.
+* Smaller and more specific immune pathways (e.g., Allograft rejection) remained significantly enriched.
+* Immune-related transcription factor and miRNA enrichment persisted.
+
+Although some broad categories were filtered out, the dominant biological interpretation did not change. The enrichment signal remained immune-related but became more specific and interpretable.
+
+---
+
+=== 5. Which of the 4 ovarian cancer expression subtypes does this list represent? ===
+
+The four ovarian cancer expression subtypes are:
+
+* Immunoreactive  
+* Proliferative  
+* Mesenchymal  
+* Differentiated  
+
+Because enrichment consistently showed:
+
+* Immune system pathways  
+* Interferon-related transcription factor IRF-1  
+* Immune regulatory miRNA (miR-146a)  
+* Spleen tissue enrichment  
+* Immune-specific protein complexes  
+* Immune-related human phenotype terms  
+
+This gene list most strongly represents the '''Immunoreactive subtype'''.
+
+This subtype is characterized by immune cell infiltration, cytokine signaling, and T-cell activation signatures.
+
+---
+
+=== 6. Bonus: TFEC (ENSG00000105967) ===
+
+TFEC was identified as the top gene in this comparison.
+
+Inspection of filtered (5–200 gene set) results showed that TFEC is annotated within enriched transcription factor motif gene sets, including:
+
+* meis1:Dlx-2 motif  
+* NKX6A motif  
+
+TFEC belongs to the MiT/TFE transcription factor family and is associated with immune regulatory transcriptional programs. Its presence in enriched regulatory terms further supports the immune-dominant interpretation of this dataset.
+
+---
+
+== Gene Identifier Conflict Resolution Strategy ==
+
+In cases where multiple Ensembl gene IDs mapped to the same gene symbol or annotation conflicts occurred:
+
+* The Ensembl ID with the greatest number of GO annotations was selected.
+* If no GO annotation count was available, or if counts were equal, the first Ensembl ID returned by g:Profiler was used.
+
+This ensured consistent, reproducible, and biologically meaningful identifier selection.
+
+---
+
+== Conclusion ==
+
+Across multiple annotation sources and after gene set size filtering, the enrichment results consistently demonstrate strong immune-related biological activity. The gene list therefore corresponds to the Immunoreactive ovarian cancer expression subtype.
