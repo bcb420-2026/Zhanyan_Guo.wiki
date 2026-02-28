@@ -25,6 +25,8 @@ A1
 * [[A1.2 Inspection and Mapping]]
 * [[A1.3 Normalization]]
 * [[A1.4 Differential expression]]
+Week 6
+* [[6.1 G:Profiler]]
 
 {{CC-BY}}
 
