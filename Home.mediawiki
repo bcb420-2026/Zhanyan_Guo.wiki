@@ -27,6 +27,8 @@ A1
 * [[A1.4 Differential expression]]
 Week 6
 * [[6.1 G:Profiler]]
+Week 8
+*[[8.1 GSEA]]
 
 {{CC-BY}}
 
