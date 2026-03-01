@@ -1,0 +1,124 @@
+= Chapter 5: Practise Using GSEA (PreRanked) =
+
+== Objective == To perform a GSEA PreRanked analysis comparing
+Mesenchymal and Immunoreactive ovarian cancer subtypes, identify the top
+enriched gene sets for each subtype, and interpret enrichment
+statistics.
+
+Time estimated: 1 h; taken: 1 h
+Date started: 2026-02-27
+Date completed: 2026-02-27
+
+------------------------------------------------------------------------
+
+== Configuration ==
+
+Ranked list: * MesenvsImmuno_RNASeq_ranks.rnk
+* Mesenchymal genes have positive scores
+* Immunoreactive genes have negative scores
+
+Gene sets: * BaderLab September 1, 2025 release
+* GO Biological Process + Pathways
+* No IEA
+* Human, symbol identifiers
+
+GMT file used:
+https://download.baderlab.org/EM_Genesets/September_01_2025/Human/symbol/Human_GOBP_AllPathways_noPFOCR_no_GO_iea_September_01_2025_symbol.gmt
+
+Parameters: * Algorithm: GSEA PreRanked
+* Permutation type: gene set permutation
+* nperm: 1000
+* scoring scheme: weighted
+* set_max: 200
+* set_min: 15
+* random seed: 12345
+
+------------------------------------------------------------------------
+
+== R Configuration Code ==
+
+gsea_jar <- path.expand(“~/GSEA_4.4.0/gsea-cli.sh”)
+
+working_dir <- “./data” output_dir <- “./generated_data/gsea”
+analysis_name <- “Mesenchymal_vs_Immunoreactive”
+
+rnk_file <- “MesenvsImmuno_RNASeq_ranks.rnk”
+
+dest_gmt_file <- file.path( output_dir,
+“Human_GOBP_AllPathways_noPFOCR_no_GO_iea_September_01_2025_symbol.gmt”
+)
+
+------------------------------------------------------------------------
+
+== Final GSEA Command ==
+
+command <- paste( gsea_jar, “GSEAPreRanked”, “-gmx”, dest_gmt_file,
+“-rnk”, file.path(working_dir, rnk_file), “-collapse false”, “-nperm
+1000”, “-scoring_scheme weighted”, “-rpt_label”, analysis_name,
+“-plot_top_x 20”, “-rnd_seed 12345”, “-set_max 200”, “-set_min 15”,
+“-zip_report false”, “-out”, output_dir )
+
+system(command)
+
+------------------------------------------------------------------------
+
+== Answers ==
+
+=== 1. Explain the reasons for using each of the parameters ===
+
+-   PreRanked mode: Ranked gene list already provided.
+-   GO BP + pathways (no IEA): Curated biological processes; excludes
+    electronically inferred annotations.
+-   set_max = 200: Removes overly broad gene sets.
+-   set_min = 15: Removes very small gene sets.
+-   Gene set permutation: Appropriate for ranked list analysis.
+-   Weighted scoring: Emphasizes genes at extremes of ranking.
+-   nperm = 1000: Stable statistical estimation.
+-   Fixed seed: Reproducibility.
+
+------------------------------------------------------------------------
+
+=== 2. Top gene set for Mesenchymal subtype ===
+
+Gene set: HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION
+ES: 0.862835
+NES: 2.55124
+Nominal p-value: 0.0
+FDR q-value: 0.0
+FWER p-value: 0.0
+Gene set size: 152
+Leading edge: tags=56%, list=7%, signal=59%
+Top gene: FBN1
+
+------------------------------------------------------------------------
+
+=== 3. Top gene set for Immunoreactive subtype ===
+
+Gene set: HALLMARK_INTERFERON_ALPHA_RESPONSE
+ES: -0.852894
+NES: -2.934188
+Nominal p-value: 0.0
+FDR q-value: 0.0
+FWER p-value: 0.0
+Gene set size: 82
+Leading edge: tags=72%, list=8%, signal=78%
+Top gene: SAMD9
+
+------------------------------------------------------------------------
+
+== Issues and Resolution ==
+
+Initially, it was unclear how to identify the top gene within each
+enriched gene set from the summary output. This was resolved by opening
+the detailed gene set result files and examining the CORE ENRICHMENT
+column to determine the highest-ranked gene contributing to the
+enrichment score.
+
+------------------------------------------------------------------------
+
+== Conclusion ==
+
+The mesenchymal subtype is driven by epithelial-mesenchymal transition
+biology, while the immunoreactive subtype is driven by
+interferon-mediated immune activation. Both gene sets show strong
+enrichment (|NES| > 2.5, FDR = 0), indicating robust subtype separation.
