@@ -16,13 +16,13 @@ completed: 2026-03-01
 The filtered DGEList object, metadata, and gene mappings generated in
 Assignment 1 were reloaded to ensure reproducibility of the analysis.
 
-<syntaxhighlight lang="r">
+<source lang="R">
 obj <- readRDS("data/d1_qc_objects.rds")
 
 dge <- obj$dge_filtered
 meta <- obj$meta
 mappings <- obj$mappings
-</syntaxhighlight>
+</source>
 
 === Activity 2 - Recreate design matrix and refit edgeR model ===
 
@@ -31,7 +31,7 @@ timepoint + treatment). Dispersions were re-estimated and a
 quasi-likelihood GLM was fitted to reproduce differential expression
 results.
 
-<syntaxhighlight lang="r">
+<source lang="R">
 meta$timepoint <- factor(meta$timepoint)
 meta$treatment <- factor(meta$treatment, levels = c("CTL", "PAL"))
 
@@ -39,19 +39,19 @@ design <- model.matrix(~ timepoint + treatment, data = meta)
 
 dge <- estimateDisp(dge, design)
 fit <- glmQLFit(dge, design)
-</syntaxhighlight>
+</source>
 
 === Activity 3 - Perform hypothesis testing ===
 
 Differential expression was tested using the treatment coefficient (PAL
 vs CTL). Raw p-values and FDR values were extracted for all genes.
 
-<syntaxhighlight lang="r">
+<source lang="R">
 qlf_pal_vs_ctl <- glmQLFTest(fit, coef = "treatmentPAL")
 
 res_pal <- topTags(qlf_pal_vs_ctl, n = Inf)$table %>%
   tibble::rownames_to_column("ensembl")
-</syntaxhighlight>
+</source>
 
 === Activity 4 - Define significant gene lists ===
 
@@ -66,7 +66,7 @@ Genes were separated into:
 * Down-regulated genes (logFC < 0)  
 * Combined significant gene set  
 
-<syntaxhighlight lang="r">
+<source lang="R">
 library(dplyr)
 
 sig_res <- res_pal %>%
@@ -81,7 +81,7 @@ sig_down <- sig_res %>%
 genes_up <- unique(sig_up$ensembl)
 genes_down <- unique(sig_down$ensembl)
 genes_all <- unique(sig_res$ensembl)
-</syntaxhighlight>
+</source>
 
 === Activity 5 - Run thresholded over-representation analysis (ORA) ===
 
@@ -110,7 +110,7 @@ Annotation sources included:
 * HPA  
 * HP  
 
-<syntaxhighlight lang="r">
+<source lang="R">
 library(gprofiler2)
 
 gprof_sources <- c("GO:BP", "GO:MF", "GO:CC",
@@ -147,7 +147,7 @@ gost_all <- gost(
   correction_method = "fdr",
   sources = gprof_sources
 )
-</syntaxhighlight>
+</source>
 
 === Activity 6 - Filter enrichment results by gene set size ===
 
@@ -157,7 +157,7 @@ To reduce noise, enrichment results were filtered by:
 * Maximum gene set size = 250  
 * Minimum intersection size = 2  
 
-<syntaxhighlight lang="r">
+<source lang="R">
 res_up <- gost_up$result
 res_down <- gost_down$result
 res_all <- gost_all$result
@@ -176,7 +176,7 @@ res_all_f <- subset(res_all,
                     term_size >= 3 &
                     term_size <= 250 &
                     intersection_size >= 2)
-</syntaxhighlight>
+</source>
 
 == Conclusion and Outlook ==
 
