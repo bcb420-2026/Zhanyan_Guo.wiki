@@ -30,6 +30,7 @@ Week 6
 Week 8
 *[[8.1 GSEA]]
 *[[A2.1 Threshold Enrichment]]
+*[[A2.2 Non-Threshold]]
 
 {{CC-BY}}
 
