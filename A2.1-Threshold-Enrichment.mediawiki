@@ -1,0 +1,136 @@
+TOC
+
+= A2.1 – Thresholded Over-Representation Analysis (ORA) =
+
+== Objective ==
+
+Perform thresholded over-representation analysis (ORA) on significantly
+up-regulated and down-regulated genes to identify enriched biological
+pathways and functional categories associated with palmitate treatment.
+
+Time estimated: 2 h; taken: 2 h; date started: 2026-03-01; date
+completed: 2026-03-01
+
+== Progress ==
+
+=== Activity 1 – Reload normalized and filtered dataset ===
+
+The filtered DGEList object, metadata, and gene mappings generated in
+Assignment 1 were reloaded to ensure reproducibility of the analysis.
+
+obj <- readRDS(“data/d1_qc_objects.rds”)
+
+dge <- objdge_(f)ilteredmeta <  − objmeta mappings <- obj$mappings
+
+=== Activity 2 – Recreate design matrix and refit edgeR model ===
+
+The design matrix was reconstructed using an additive model (~
+timepoint + treatment). Dispersions were re-estimated and a
+quasi-likelihood GLM was fitted to reproduce differential expression
+results.
+
+metatimepoint <  − factor(metatimepoint)
+metatreatment <  − factor(metatreatment, levels = c(“CTL”, “PAL”))
+
+design <- model.matrix(~ timepoint + treatment, data = meta)
+
+dge <- estimateDisp(dge, design) fit <- glmQLFit(dge, design)
+
+=== Activity 3 – Perform hypothesis testing ===
+
+Differential expression was tested using the treatment coefficient (PAL
+vs CTL). Raw p-values and FDR values were extracted for all genes.
+
+qlf_pal_vs_ctl <- glmQLFTest( fit, coef = “treatmentPAL” )
+
+res_pal <- topTags(qlf_pal_vs_ctl, n = Inf)$table %>%
+tibble::rownames_to_column(“ensembl”)
+
+=== Activity 4 – Define significant gene lists ===
+
+Significant genes were defined using:
+
+-   FDR < 0.05
+-   |logFC| ≥ 1
+
+Genes were separated into:
+
+-   Up-regulated genes (logFC > 0)
+-   Down-regulated genes (logFC < 0)
+-   Combined significant gene set
+
+sig_res <- res_pal %>% filter(FDR < 0.05, abs(logFC) >= 1)
+
+sig_up <- sig_res %>% filter(logFC > 0) sig_down <- sig_res %>%
+filter(logFC < 0)
+
+genes_up <-
+unique(sig_upensembl)genes_(d)own <  − unique(sig_(d)ownensembl)
+genes_all <- unique(sig_res$ensembl)
+
+=== Activity 5 – Run thresholded over-representation analysis (ORA) ===
+
+Enrichment analysis was performed using the gprofiler2::gost() function
+with Homo sapiens annotation databases.
+
+Parameters used:
+
+-   organism = “hsapiens”
+-   significant = FALSE
+-   ordered_query = FALSE
+-   exclude_iea = TRUE
+-   correction_method = “fdr”
+
+Annotation sources included:
+
+-   GO:BP
+-   GO:MF
+-   GO:CC
+-   REAC (Reactome)
+-   WP (WikiPathways)
+-   KEGG
+-   TF
+-   MIRNA
+-   CORUM
+-   HPA
+-   HP
+
+gost_up <- gost( query = genes_up, organism = “hsapiens”, significant =
+FALSE, ordered_query = FALSE, exclude_iea = TRUE, correction_method =
+“fdr”, sources = gprofsources )
+
+gost_down <- gost( query = genes_down, organism = “hsapiens”,
+significant = FALSE, ordered_query = FALSE, exclude_iea = TRUE,
+correction_method = “fdr”, sources = gprofsources )
+
+gost_all <- gost( query = genes_all, organism = “hsapiens”, significant
+= FALSE, ordered_query = FALSE, exclude_iea = TRUE, correction_method =
+“fdr”, sources = gprofsources )
+
+=== Activity 6 – Filter enrichment results by gene set size ===
+
+To reduce noise, enrichment results were filtered by:
+
+-   Minimum gene set size = 3
+-   Maximum gene set size = 250
+-   Minimum intersection size = 2
+
+res_up_f <- subset(res_up, term_size >= 3 & term_size <= 250 &
+intersection_size >= 2)
+
+res_down_f <- subset(res_down, term_size >= 3 & term_size <= 250 &
+intersection_size >= 2)
+
+res_all_f <- subset(res_all, term_size >= 3 & term_size <= 250 &
+intersection_size >= 2)
+
+== Conclusion and Outlook ==
+
+In this step, significantly differentially expressed genes were
+separated into up- and down-regulated sets and analyzed using
+thresholded over-representation analysis. Enrichment was performed using
+g:Profiler with multiple annotation databases and FDR correction.
+Results were filtered by gene set size to improve interpretability.
+
+The enriched gene sets will be summarized and visualized in the next
+step of the analysis.
