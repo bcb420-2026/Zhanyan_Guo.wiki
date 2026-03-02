@@ -1,7 +1,5 @@
 = A2.2 - Non-thresholded Gene Set Enrichment Analysis (GSEA PreRanked) =
 
-ZhanyanGuo edited this page
-
 == Objective ==
 
 Conduct non-thresholded gene set enrichment analysis using a ranked list
