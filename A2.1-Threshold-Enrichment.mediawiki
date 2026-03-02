@@ -1,4 +1,4 @@
-= A2.1 – Thresholded Over-Representation Analysis (ORA) =
+= A2.1 - Thresholded Over-Representation Analysis (ORA) =
 
 == Objective ==
 
@@ -11,7 +11,7 @@ completed: 2026-03-01
 
 == Progress ==
 
-=== Activity 1 – Reload normalized and filtered dataset ===
+=== Activity 1 - Reload normalized and filtered dataset ===
 
 The filtered DGEList object, metadata, and gene mappings generated in
 Assignment 1 were reloaded to ensure reproducibility of the analysis.
@@ -20,7 +20,7 @@ obj <- readRDS(“data/d1_qc_objects.rds”)
 
 dge <- objdge_(f)ilteredmeta <  − objmeta mappings <- obj$mappings
 
-=== Activity 2 – Recreate design matrix and refit edgeR model ===
+=== Activity 2 - Recreate design matrix and refit edgeR model ===
 
 The design matrix was reconstructed using an additive model (~
 timepoint + treatment). Dispersions were re-estimated and a
@@ -34,7 +34,7 @@ design <- model.matrix(~ timepoint + treatment, data = meta)
 
 dge <- estimateDisp(dge, design) fit <- glmQLFit(dge, design)
 
-=== Activity 3 – Perform hypothesis testing ===
+=== Activity 3 - Perform hypothesis testing ===
 
 Differential expression was tested using the treatment coefficient (PAL
 vs CTL). Raw p-values and FDR values were extracted for all genes.
@@ -44,12 +44,12 @@ qlf_pal_vs_ctl <- glmQLFTest( fit, coef = “treatmentPAL” )
 res_pal <- topTags(qlf_pal_vs_ctl, n = Inf)$table %>%
 tibble::rownames_to_column(“ensembl”)
 
-=== Activity 4 – Define significant gene lists ===
+=== Activity 4 - Define significant gene lists ===
 
 Significant genes were defined using:
 
 -   FDR < 0.05
--   |logFC| ≥ 1
+-   |logFC| >= 1
 
 Genes were separated into:
 
@@ -66,7 +66,7 @@ genes_up <-
 unique(sig_upensembl)genes_(d)own <  − unique(sig_(d)ownensembl)
 genes_all <- unique(sig_res$ensembl)
 
-=== Activity 5 – Run thresholded over-representation analysis (ORA) ===
+=== Activity 5 - Run thresholded over-representation analysis (ORA) ===
 
 Enrichment analysis was performed using the gprofiler2::gost() function
 with Homo sapiens annotation databases.
@@ -105,7 +105,7 @@ gost_all <- gost( query = genes_all, organism = “hsapiens”, significant
 = FALSE, ordered_query = FALSE, exclude_iea = TRUE, correction_method =
 “fdr”, sources = gprofsources )
 
-=== Activity 6 – Filter enrichment results by gene set size ===
+=== Activity 6 - Filter enrichment results by gene set size ===
 
 To reduce noise, enrichment results were filtered by:
 
