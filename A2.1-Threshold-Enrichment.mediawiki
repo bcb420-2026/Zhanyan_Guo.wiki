@@ -16,9 +16,13 @@ completed: 2026-03-01
 The filtered DGEList object, metadata, and gene mappings generated in
 Assignment 1 were reloaded to ensure reproducibility of the analysis.
 
-obj <- readRDS(“data/d1_qc_objects.rds”)
+<syntaxhighlight lang="r">
+obj <- readRDS("data/d1_qc_objects.rds")
 
-dge <- objdge_(f)ilteredmeta <  − objmeta mappings <- obj$mappings
+dge <- obj$dge_filtered
+meta <- obj$meta
+mappings <- obj$mappings
+</syntaxhighlight>
 
 === Activity 2 - Recreate design matrix and refit edgeR model ===
 
@@ -27,44 +31,57 @@ timepoint + treatment). Dispersions were re-estimated and a
 quasi-likelihood GLM was fitted to reproduce differential expression
 results.
 
-metatimepoint <  − factor(metatimepoint)
-metatreatment <  − factor(metatreatment, levels = c(“CTL”, “PAL”))
+<syntaxhighlight lang="r">
+meta$timepoint <- factor(meta$timepoint)
+meta$treatment <- factor(meta$treatment, levels = c("CTL", "PAL"))
 
 design <- model.matrix(~ timepoint + treatment, data = meta)
 
-dge <- estimateDisp(dge, design) fit <- glmQLFit(dge, design)
+dge <- estimateDisp(dge, design)
+fit <- glmQLFit(dge, design)
+</syntaxhighlight>
 
 === Activity 3 - Perform hypothesis testing ===
 
 Differential expression was tested using the treatment coefficient (PAL
 vs CTL). Raw p-values and FDR values were extracted for all genes.
 
-qlf_pal_vs_ctl <- glmQLFTest( fit, coef = “treatmentPAL” )
+<syntaxhighlight lang="r">
+qlf_pal_vs_ctl <- glmQLFTest(fit, coef = "treatmentPAL")
 
 res_pal <- topTags(qlf_pal_vs_ctl, n = Inf)$table %>%
-tibble::rownames_to_column(“ensembl”)
+  tibble::rownames_to_column("ensembl")
+</syntaxhighlight>
 
 === Activity 4 - Define significant gene lists ===
 
 Significant genes were defined using:
 
--   FDR < 0.05
--   |logFC| >= 1
+* FDR < 0.05  
+* |logFC| >= 1  
 
 Genes were separated into:
 
--   Up-regulated genes (logFC > 0)
--   Down-regulated genes (logFC < 0)
--   Combined significant gene set
+* Up-regulated genes (logFC > 0)  
+* Down-regulated genes (logFC < 0)  
+* Combined significant gene set  
 
-sig_res <- res_pal %>% filter(FDR < 0.05, abs(logFC) >= 1)
+<syntaxhighlight lang="r">
+library(dplyr)
 
-sig_up <- sig_res %>% filter(logFC > 0) sig_down <- sig_res %>%
-filter(logFC < 0)
+sig_res <- res_pal %>%
+  filter(FDR < 0.05, abs(logFC) >= 1)
 
-genes_up <-
-unique(sig_upensembl)genes_(d)own <  − unique(sig_(d)ownensembl)
+sig_up <- sig_res %>%
+  filter(logFC > 0)
+
+sig_down <- sig_res %>%
+  filter(logFC < 0)
+
+genes_up <- unique(sig_up$ensembl)
+genes_down <- unique(sig_down$ensembl)
 genes_all <- unique(sig_res$ensembl)
+</syntaxhighlight>
 
 === Activity 5 - Run thresholded over-representation analysis (ORA) ===
 
@@ -73,54 +90,93 @@ with Homo sapiens annotation databases.
 
 Parameters used:
 
--   organism = “hsapiens”
--   significant = FALSE
--   ordered_query = FALSE
--   exclude_iea = TRUE
--   correction_method = “fdr”
+* organism = "hsapiens"  
+* significant = FALSE  
+* ordered_query = FALSE  
+* exclude_iea = TRUE  
+* correction_method = "fdr"  
 
 Annotation sources included:
 
--   GO:BP
--   GO:MF
--   GO:CC
--   REAC (Reactome)
--   WP (WikiPathways)
--   KEGG
--   TF
--   MIRNA
--   CORUM
--   HPA
--   HP
+* GO:BP  
+* GO:MF  
+* GO:CC  
+* REAC  
+* WP  
+* KEGG  
+* TF  
+* MIRNA  
+* CORUM  
+* HPA  
+* HP  
 
-gost_up <- gost( query = genes_up, organism = “hsapiens”, significant =
-FALSE, ordered_query = FALSE, exclude_iea = TRUE, correction_method =
-“fdr”, sources = gprofsources )
+<syntaxhighlight lang="r">
+library(gprofiler2)
 
-gost_down <- gost( query = genes_down, organism = “hsapiens”,
-significant = FALSE, ordered_query = FALSE, exclude_iea = TRUE,
-correction_method = “fdr”, sources = gprofsources )
+gprof_sources <- c("GO:BP", "GO:MF", "GO:CC",
+                   "REAC", "WP", "KEGG",
+                   "TF", "MIRNA", "CORUM",
+                   "HPA", "HP")
 
-gost_all <- gost( query = genes_all, organism = “hsapiens”, significant
-= FALSE, ordered_query = FALSE, exclude_iea = TRUE, correction_method =
-“fdr”, sources = gprofsources )
+gost_up <- gost(
+  query = genes_up,
+  organism = "hsapiens",
+  significant = FALSE,
+  ordered_query = FALSE,
+  exclude_iea = TRUE,
+  correction_method = "fdr",
+  sources = gprof_sources
+)
+
+gost_down <- gost(
+  query = genes_down,
+  organism = "hsapiens",
+  significant = FALSE,
+  ordered_query = FALSE,
+  exclude_iea = TRUE,
+  correction_method = "fdr",
+  sources = gprof_sources
+)
+
+gost_all <- gost(
+  query = genes_all,
+  organism = "hsapiens",
+  significant = FALSE,
+  ordered_query = FALSE,
+  exclude_iea = TRUE,
+  correction_method = "fdr",
+  sources = gprof_sources
+)
+</syntaxhighlight>
 
 === Activity 6 - Filter enrichment results by gene set size ===
 
 To reduce noise, enrichment results were filtered by:
 
--   Minimum gene set size = 3
--   Maximum gene set size = 250
--   Minimum intersection size = 2
+* Minimum gene set size = 3  
+* Maximum gene set size = 250  
+* Minimum intersection size = 2  
 
-res_up_f <- subset(res_up, term_size >= 3 & term_size <= 250 &
-intersection_size >= 2)
+<syntaxhighlight lang="r">
+res_up <- gost_up$result
+res_down <- gost_down$result
+res_all <- gost_all$result
 
-res_down_f <- subset(res_down, term_size >= 3 & term_size <= 250 &
-intersection_size >= 2)
+res_up_f <- subset(res_up,
+                   term_size >= 3 &
+                   term_size <= 250 &
+                   intersection_size >= 2)
 
-res_all_f <- subset(res_all, term_size >= 3 & term_size <= 250 &
-intersection_size >= 2)
+res_down_f <- subset(res_down,
+                     term_size >= 3 &
+                     term_size <= 250 &
+                     intersection_size >= 2)
+
+res_all_f <- subset(res_all,
+                    term_size >= 3 &
+                    term_size <= 250 &
+                    intersection_size >= 2)
+</syntaxhighlight>
 
 == Conclusion and Outlook ==
 
