@@ -1,0 +1,164 @@
+= A2.2 - Non-thresholded Gene Set Enrichment Analysis (GSEA PreRanked) =
+
+ZhanyanGuo edited this page
+
+== Objective ==
+
+Conduct non-thresholded gene set enrichment analysis using a ranked list
+of all genes derived from differential expression analysis. The purpose
+is to identify coordinated pathway-level shifts associated with
+palmitate treatment without applying an arbitrary significance cutoff.
+
+Time estimated: 2 h; taken: 2 h; date started: 2026-03-01; date
+completed: 2026-03-01
+
+== Progress ==
+
+=== Activity 1 - Prepare ranked gene list ===
+
+All genes from the edgeR quasi-likelihood model were ranked using a
+signed metric reflecting both direction and statistical strength of
+association.
+
+Ranking metric:
+rank_score = sign(logFC) * -log10(PValue)
+
+<source lang="R">
+library(dplyr)
+
+res_rank <- res_pal %>%
+  mutate(rank_score = sign(logFC) * -log10(PValue)) %>%
+  arrange(desc(rank_score))
+
+rnk_df <- res_rank %>%
+  select(ensembl, rank_score)
+
+write.table(
+  rnk_df,
+  file = "./data/PAL_vs_CTL_ranked.rnk",
+  sep = "\t",
+  row.names = FALSE,
+  col.names = FALSE,
+  quote = FALSE
+)
+</source>
+
+=== Activity 2 - Download pathway annotation file (GMT) ===
+
+A fixed BaderLab gene set file was used to ensure reproducibility.
+
+Gene set file:
+Human_GOBP_AllPathways_noPFOCR_no_GO_iea_September_01_2025_symbol.gmt
+
+Annotation characteristics:
+
+* Species: Homo sapiens
+* Databases: GO Biological Process + curated pathways
+* No electronic annotations (no IEA)
+* Release: September 01, 2025
+
+<source lang="R">
+gmt_url <- "https://download.baderlab.org/EM_Genesets/September_01_2025/Human/symbol/Human_GOBP_AllPathways_noPFOCR_no_GO_iea_September_01_2025_symbol.gmt"
+
+gmt_path <- "./generated_data/gsea/Human_GOBP_AllPathways_noPFOCR_no_GO_iea_September_01_2025_symbol.gmt"
+
+if (!file.exists(gmt_path)) {
+  download.file(gmt_url, destfile = gmt_path, mode = "wb")
+}
+</source>
+
+=== Activity 3 - Configure GSEA PreRanked analysis ===
+
+The Broad Institute GSEA CLI (version 4.4.0) was used.
+
+Parameters:
+
+* Analysis type: GSEAPreRanked
+* Permutations: 1000
+* Scoring scheme: weighted
+* Gene set size: minimum 15, maximum 200
+* Random seed: 12345
+* Collapse: false (rank file already in gene symbols)
+
+<source lang="R">
+gsea_cli <- path.expand("~/GSEA_4.4.0/gsea-cli.sh")
+
+command <- paste(
+  shQuote(gsea_cli),
+  "GSEAPreRanked",
+  "-gmx", shQuote(gmt_path),
+  "-rnk", shQuote("./data/PAL_vs_CTL_ranked.rnk"),
+  "-collapse false",
+  "-nperm 1000",
+  "-scoring_scheme weighted",
+  "-rpt_label PAL_vs_CTL",
+  "-plot_top_x 20",
+  "-rnd_seed 12345",
+  "-set_max 200",
+  "-set_min 15",
+  "-zip_report false",
+  "-out ./generated_data/gsea/"
+)
+
+system(command)
+</source>
+
+=== Activity 4 - Extract enrichment results ===
+
+Enrichment reports were generated automatically in the output directory.
+
+Key statistics extracted:
+
+* NES (Normalized Enrichment Score)
+* NOM p-value
+* FDR q-value
+
+Significance threshold:
+FDR < 0.05
+
+== Summary of Analysis Approach ==
+
+Method used:
+Gene Set Enrichment Analysis (GSEA) PreRanked (Subramanian et al., 2005)
+
+Implementation:
+Broad Institute GSEA CLI version 4.4.0
+
+Gene sets:
+BaderLab GO Biological Process and curated pathway sets
+(September 01, 2025 release, no IEA)
+
+Multiple hypothesis correction:
+False Discovery Rate (FDR)
+
+== Comparison to Thresholded ORA ==
+
+Thresholded ORA (Part 1):
+
+* Uses only genes passing FDR and fold-change cutoff
+* Hypergeometric over-representation test
+* Sensitive to chosen threshold
+
+Non-thresholded GSEA (Part 2):
+
+* Uses full ranked gene list
+* No arbitrary cutoff
+* Detects coordinated but modest shifts across pathways
+* Based on running-sum enrichment statistic
+
+These approaches are not directly equivalent because they test different
+null hypotheses. ORA evaluates enrichment among a predefined significant
+subset, whereas GSEA evaluates systematic distribution shifts across the
+entire ranked gene list.
+
+== Conclusion and Outlook ==
+
+In this step, a non-thresholded GSEA analysis was performed using a
+preranked gene list derived from the edgeR quasi-likelihood model. A
+fixed pathway annotation release was used to ensure reproducibility, and
+enrichment was evaluated using normalized enrichment scores and FDR
+correction.
+
+These results will be interpreted alongside the thresholded ORA results
+to assess consistency and pathway-level biological signals associated
+with palmitate treatment.
