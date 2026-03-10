@@ -1,0 +1,144 @@
+= A2.3 – Cytoscape Visualization of GSEA Results =
+
+== Objective ==
+
+Visualize the results of the non-thresholded Gene Set Enrichment Analysis
+(GSEA PreRanked) using Cytoscape and the EnrichmentMap pipeline.
+The goal is to organize enriched pathways into an interpretable network,
+identify major biological themes, and evaluate whether these themes are
+consistent with mechanisms described in the original palmitate study.
+
+Time estimated: 2 h; taken: 2.5 h; date started: 2026-03-08; date completed: 2026-03-10
+
+
+== Progress ==
+
+=== Activity 1 – Import GSEA results ===
+
+The GSEA results generated in Assignment 2.2 were imported into Cytoscape
+using the EnrichmentMap application. The input consisted of the positive
+and negative enrichment reports produced by GSEAPreRanked along with the
+GMT gene set database downloaded from the Bader Lab repository.
+
+The following thresholds were used to construct the enrichment map:
+
+* FDR q-value cutoff: 0.05
+* Edge cutoff: 0.375
+* Similarity metric: combined coefficient
+
+Nodes represent enriched gene sets and edges represent overlap between
+gene sets. After applying the thresholds the network contained
+approximately 177 nodes and 311 edges.
+
+
+=== Activity 2 – Inspect network structure ===
+
+The initial enrichment map contains many interconnected pathways with
+substantial overlap. Many of the pathways share genes related to lipid
+metabolism and metabolic regulation, which results in dense clusters of
+nodes.
+
+At this stage the network is difficult to interpret because individual
+gene sets appear as separate nodes even when they represent closely
+related biological processes.
+
+
+=== Activity 3 – Annotate clusters using AutoAnnotate ===
+
+To improve interpretability, the AutoAnnotate Cytoscape plugin was used
+to group related gene sets into clusters and generate descriptive labels
+for each cluster.
+
+Parameters used:
+
+* Label column: GS_DESCR
+* Maximum words per label: 3
+* Minimum word occurrence: 1
+* Adjacent word bonus: 8
+* Label generation method: WordCloud
+
+This procedure identified approximately 32 clusters. Each cluster
+represents a group of pathways sharing overlapping genes.
+
+
+=== Activity 4 – Confusion about gene set inspection ===
+
+Initially it was unclear how to determine which gene set corresponded to
+each node in the network. Clicking nodes in Cytoscape did not immediately
+reveal the pathway name in the visualization.
+
+This issue was resolved by inspecting the Node Table in Cytoscape. Each
+node contains attributes such as the gene set name and description
+(GS_DESCR), which can be used to identify the corresponding pathway.
+Once this was understood, individual nodes could be inspected to examine
+which pathways contributed to each cluster.
+
+
+=== Activity 5 – Collapsing clusters into theme network ===
+
+To further simplify the visualization, clusters were collapsed into a
+theme network using the AutoAnnotate collapse function.
+
+Initially this step caused confusion because the annotation labels
+disappeared after collapsing the network. At first this appeared to
+remove the cluster descriptions entirely.
+
+However, the theme information was still stored in the node attributes.
+By mapping node labels to the AutoAnnotate cluster label column, the
+collapsed network could be interpreted as a network of biological
+themes rather than individual pathways.
+
+This collapse step produces a simplified network where each node
+represents a group of related pathways.
+
+
+=== Activity 6 – Biological themes identified ===
+
+The theme network revealed several dominant biological modules.
+
+Major clusters correspond to:
+
+* lipid metabolism
+* fatty acid metabolism
+* sterol and lipoprotein transport
+* mitochondrial metabolism
+* ER stress response
+* epigenetic regulation
+
+Clusters associated with lipid metabolic processes were the largest and
+most connected components in the network.
+
+A small circadian cluster was also detected, containing pathways such as
+“circadian rhythm genes” and “circadian rhythm”. However, this cluster
+was relatively small and weakly connected compared with metabolic
+pathways.
+
+
+=== Activity 7 – Interpretation ===
+
+The enrichment map supports the conclusions of the original paper.
+Palmitate treatment primarily affects pathways involved in lipid
+metabolism and metabolic regulation.
+
+Circadian-related pathways appear only weakly enriched in the network.
+This observation is consistent with the original study, which reported
+that palmitate alters circadian rhythmicity rather than strongly
+changing the overall expression of core clock genes.
+
+Therefore, circadian genes may not appear strongly enriched in analyses
+based purely on differential expression.
+
+Additional clusters related to ER stress and mitochondrial metabolism
+suggest cellular stress responses to lipid overload, which are known
+effects of saturated fatty acid exposure.
+
+
+== Insight ==
+
+The Cytoscape enrichment map demonstrates that pathway-level
+visualization can reveal relationships between biological processes that
+are difficult to observe using gene-level differential expression alone.
+Collapsing clusters into themes highlights that lipid metabolic
+processes dominate the transcriptional response to palmitate treatment,
+while circadian pathways show weaker signals consistent with the
+mechanistic conclusions of the original study.
