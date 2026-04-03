@@ -28,7 +28,7 @@
 
 ==== Week 6 ====
 * [[6.1 G:Profiler]]
-* [[6.2 Annotation Resources]]
+* [[6.2 Annotation Sources]]
 
 ==== Week 8 ====
 * [[8.1 GSEA]]
