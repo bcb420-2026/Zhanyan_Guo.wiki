@@ -32,6 +32,7 @@ Week 8
 *[[A2.1 Threshold Enrichment]]
 *[[A2.2 Non-Threshold]]
 *[[A2.3 Cytoscape]]
+*[[6.2 Annotation Resources]]
 
 {{CC-BY}}
 
