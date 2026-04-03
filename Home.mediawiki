@@ -1,39 +1,47 @@
 = Zhanyan Guo =
 
+{{CC-BY}}
+
 == About Me ==
-'''Program:''' Computational Biology  
-'''Year:''' 4th Year  
+* '''Program:''' Computational Biology
+* '''Year:''' 4th Year
 
 == Academic Interests ==
-Mathematical Biology, data analysis, bioinformatics.
+* Mathematical Biology
+* Data Analysis
+* Bioinformatics
 
 == Contact ==
-'''Email:''' zhanyan.guo@mail.utoronto.ca
+* '''Email:''' zhanyan.guo@mail.utoronto.ca
 
-== Pages ==
-Week 1
+== Course Pages ==
+
+=== Weekly Journal / Course Work ===
+==== Week 1 ====
 * [[Journal]]
 * [[1.1 Setup]]
-* [[Insights!]]
 * [[1.2 Plagiarism]]
+* [[Insights!]]
 
-Week 4
+==== Week 4 ====
 * [[4.1 Select Data Tutorial]]
-A1
+
+==== Week 6 ====
+* [[6.1 G:Profiler]]
+* [[6.2 Annotation Resources]]
+
+==== Week 8 ====
+* [[8.1 GSEA]]
+
+=== Assignments ===
+==== Assignment 1 ====
 * [https://github.com/bcb420-2026/Zhanyan_Guo/blob/main/A1/A1.html A1]
 * [[A1.1 Select Data]]
 * [[A1.2 Inspection and Mapping]]
 * [[A1.3 Normalization]]
 * [[A1.4 Differential expression]]
-Week 6
-* [[6.1 G:Profiler]]
-Week 8
-*[[8.1 GSEA]]
-*[[A2.1 Threshold Enrichment]]
-*[[A2.2 Non-Threshold]]
-*[[A2.3 Cytoscape]]
-*[[6.2 Annotation Resources]]
 
-{{CC-BY}}
-
-[[Category:BCB420]]
+==== Assignment 2 ====
+* [[A2.1 Threshold Enrichment]]
+* [[A2.2 Non-Threshold]]
+* [[A2.3 Cytoscape]]
