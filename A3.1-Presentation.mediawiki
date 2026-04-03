@@ -1,0 +1,161 @@
+= A3: Presentation Preparation =
+
+
+== Overview ==
+In this assignment, I prepared a 5–7 minute presentation summarizing the results from Assignment 1 and Assignment 2. The goal is to clearly communicate the workflow, results, and biological interpretation of the pathway analysis.
+
+This journal documents how I structured the presentation, what decisions I made, and some challenges during preparation.
+
+---
+
+== Slide Planning ==
+
+I first planned the structure of the slides based on the assignment requirements:
+
+* Title
+* Introduction (dataset + biological question)
+* Normalization and differential expression (A1)
+* Thresholded ORA (A2.1)
+* Non-thresholded GSEA (A2.2)
+* Cytoscape visualization (A2.3)
+* Interpretation and comparison
+* Conclusion
+
+I tried to keep the number of slides around 6–8 to fit the time limit.
+
+---
+
+== Introduction Section ==
+
+I summarized the dataset from GEO (GSE205677), which includes RNA-seq data from skeletal muscle cells treated with palmitate across multiple circadian time points.
+
+The main biological question is whether palmitate affects gene expression directly, or disrupts circadian regulation indirectly through metabolic and epigenetic mechanisms.
+
+One difficulty here was making the introduction simple enough for a short talk while still including enough biological context.
+
+---
+
+== Normalization and Differential Expression ==
+
+I reviewed Assignment 1 and extracted the key steps:
+
+* Filtering low-expression genes
+* TMM normalization using edgeR
+* Model: expression ~ timepoint + treatment
+* Quasi-likelihood differential expression analysis
+
+I included key statistics:
+* ~1223 genes (p-value < 0.05)
+* 14 genes (FDR < 0.05)
+
+This helped justify why thresholded analysis alone may not be sufficient.
+
+---
+
+== Thresholded ORA vs Non-thresholded GSEA ==
+
+I summarized both approaches:
+
+=== Thresholded ORA ===
+* Uses only significant genes
+* Separate analysis for up/down genes
+* Limited sensitivity due to small gene set
+
+=== Non-thresholded GSEA ===
+* Uses ranked gene list
+* Captures subtle coordinated changes
+* More suitable for this dataset
+
+A challenge here was explaining the difference clearly without too much technical detail.
+
+---
+
+== Cytoscape Visualization ==
+
+I included the enrichment map generated in Cytoscape.
+
+Parameters used:
+* FDR = 0.05
+* Edge cutoff = 0.375
+
+AutoAnnotate was used to cluster pathways and generate labels.
+
+Main clusters observed:
+* Lipid metabolism
+* Mitochondrial metabolism
+* ER stress
+* Epigenetic regulation
+* Small circadian cluster
+
+One confusion I had was that after collapsing the network, some annotations disappeared. I resolved this by:
+* Adjusting cluster parameters
+* Using AutoAnnotate labels instead of relying only on collapse
+
+---
+
+== Biological Interpretation ==
+
+The results strongly align with the original paper:
+
+* Lipid metabolism pathways are dominant
+* Circadian pathways are weak
+* Additional pathways include:
+  - ER stress / unfolded protein response
+  - Epigenetic regulation (MLL3/MLL4)
+  - Mitochondrial function
+
+I also connected epigenetic findings:
+* MLL3/MLL4 → H3K4me1 (enhancer priming)
+* Paper → H3K27ac (enhancer activation)
+
+This suggests a consistent mechanism of enhancer regulation.
+
+---
+
+== Comparison of Methods ==
+
+Comparing ORA and GSEA:
+
+* ORA:
+  - Strong signals only
+  - Misses circadian pathways
+
+* GSEA:
+  - Detects additional modules
+  - Captures subtle coordinated changes
+  - Reveals small circadian cluster
+
+This highlights the advantage of non-thresholded methods.
+
+---
+
+== Challenges and Reflections ==
+
+Some challenges during preparation:
+
+* Simplifying complex methods into short slides
+* Deciding how much detail to include
+* Connecting results back to the original paper
+* Making figures clear and presentation-ready
+
+I also realized that:
+* Differential expression alone is not sufficient for circadian analysis
+* Specialized methods (e.g., rhythmicity analysis) would be needed for deeper insights
+
+---
+
+== Next Steps ==
+
+* Finalize slide design and figure layout
+* Practice timing (5–7 minutes)
+* Ensure clear explanation of key concepts
+* Add concise references at the end
+
+---
+
+== Summary ==
+This assignment helped me improve my ability to:
+* Communicate bioinformatics workflows
+* Compare analysis methods
+* Interpret pathway-level results
+* Connect computational results to biological mechanisms
