@@ -42,6 +42,7 @@
 * [[A1.4 Differential expression]]
 
 ==== Assignment 2 ====
+* [https://github.com/bcb420-2026/Zhanyan_Guo/blob/main/A2/A2.html A2]
 * [[A2.1 Threshold Enrichment]]
 * [[A2.2 Non-Threshold]]
 * [[A2.3 Cytoscape]]
