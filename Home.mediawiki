@@ -46,3 +46,6 @@
 * [[A2.1 Threshold Enrichment]]
 * [[A2.2 Non-Threshold]]
 * [[A2.3 Cytoscape]]
+
+==== Assignment3 ====
+* [https://github.com/bcb420-2026/Zhanyan_Guo/blob/main/420%20presentation.pdf A3]
